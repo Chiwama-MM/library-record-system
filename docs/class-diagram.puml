@@ -1,0 +1,389 @@
+@startuml
+skinparam classAttributeIconSize 0
+skinparam linetype ortho
+
+title ABC Library Record System: class diagram
+
+' ============================================================
+' MODEL LAYER
+' ============================================================
+
+package "models" {
+
+  class User {
+    + username : str
+    + firstname : str
+    + surname : str
+    + house_number : str
+    + street_name : str
+    + postcode : str
+    + email : str
+    + date_of_birth : str
+    --
+    + __init__(username, firstname, surname, house_number, street_name, postcode, email, date_of_birth)
+    - {static} _validate_email(email : str)
+    - {static} _validate_date(date_str : str)
+    + get_username() : str
+    + get_firstname() : str
+    + get_surname() : str
+    + get_house_number() : str
+    + get_street_name() : str
+    + get_postcode() : str
+    + get_email() : str
+    + get_date_of_birth() : str
+    + set_firstname(firstname : str)
+    + set_surname(surname : str)
+    + set_email(email : str)
+    + set_date_of_birth(dob : str)
+    + __str__() : str
+  }
+
+  class Member {
+    + card_id : str
+    + is_blacklisted : bool
+    --
+    + __init__(firstname, surname, house_number, street_name, postcode, email, date_of_birth, card_id, is_blacklisted)
+    + get_card_id() : str
+    + blacklist()
+    + unblacklist()
+    + get_blacklist_status() : bool
+    + __str__() : str
+  }
+
+  class Staff {
+    + {static} VALID_ROLES : tuple
+    + role : str
+    --
+    + __init__(username, firstname, surname, email, date_of_birth, role, house_number, street_name, postcode)
+    + get_role() : str
+    + is_maker() : bool
+    + is_checker() : bool
+    + __str__() : str
+  }
+
+  class MakerLibrarian {
+    + __init__(username, firstname, surname, email, date_of_birth, house_number, street_name, postcode)
+  }
+
+  class ChiefLibrarian {
+    + __init__(username, firstname, surname, email, date_of_birth, house_number, street_name, postcode)
+  }
+
+  class Book {
+    + book_id : str
+    + title : str
+    + author : str
+    + year : int
+    + publisher : str
+    + publication_date : str
+    --
+    + __init__(title, author, year, publisher, publication_date, book_id)
+    + set_title(title : str)
+    + set_author(author : str)
+    + set_year(year : int)
+    + set_publisher(publisher : str)
+    + set_publication_date(date : str)
+    + get_title() : str
+    + get_author() : str
+    + get_year() : int
+    + get_publisher() : str
+    + get_publication_date() : str
+    + __str__() : str
+  }
+
+  class BookCopy {
+    + copy_id : str
+    + book_id : str
+    + isbn : str
+    + status : str
+    --
+    + __init__(book_id, isbn, copy_id, status)
+    + set_isbn(isbn : str)
+    + set_status(status : str)
+    + get_copy_id() : str
+    + get_book_id() : str
+    + get_isbn() : str
+    + get_status() : str
+    + is_available() : bool
+    + mark_on_loan()
+    + mark_available()
+    + __str__() : str
+  }
+
+  class Loan {
+    + {static} DATE_FORMAT : str
+    + {static} DEFAULT_LOAN_DAYS : int = 7
+    + {static} MAX_TOTAL_DAYS : int = 21
+    + {static} PENALTY_RATE : float = 10.0
+    + {static} BLACKLIST_THRESHOLD : int = 7
+    + loan_id : str
+    + card_id : str
+    + book_id : str
+    + copy_id : str
+    + borrow_date : str
+    + due_date : str
+    + return_date : str
+    + status : str
+    + extension_count : int
+    + penalty_amount : float
+    --
+    + __init__(card_id, book_id, borrow_date, due_date, loan_id, return_date, status, extension_count, penalty_amount, copy_id)
+    - _parse_date(date_str : str) : datetime
+    + mark_returned(return_date : str)
+    + is_overdue(as_of_date : str) : bool
+    + compute_penalty(as_of_date : str, rate_per_day : float) : float
+    + get_overdue_days(as_of_date : str) : int
+    + should_blacklist(as_of_date : str) : bool
+    + can_extend() : bool
+    + apply_extension()
+    + __str__() : str
+  }
+
+  class Payment {
+    + {static} DATE_FORMAT : str
+    + {static} MEMBERSHIP_DAYS : int = 30
+    + {static} STANDARD_FEE : float = 10.0
+    + payment_id : str
+    + card_id : str
+    + amount : float
+    + payment_date : str
+    + membership_expiry : str
+    --
+    + __init__(card_id, amount, payment_date, membership_expiry, payment_id)
+    - _parse_date(date_str : str) : datetime
+    + {static} is_membership_active(payments : list, card_id : str, as_of_date : str) : bool
+    + {static} get_latest_expiry(payments : list, card_id : str) : str
+    + __str__() : str
+  }
+
+  class Request {
+    + {static} VALID_TYPES : tuple
+    + {static} VALID_STATUSES : tuple
+    + {static} DATE_FORMAT : str
+    + request_id : str
+    + request_type : str
+    + created_by : str
+    + status : str
+    + created_at : str
+    + payload : dict
+    + decision_by : str
+    + decision_at : str
+    --
+    + __init__(request_type, created_by, payload, created_at, request_id, status, decision_by, decision_at)
+    + approve(checker_username : str, decision_at : str)
+    + reject(checker_username : str, decision_at : str)
+    + is_pending() : bool
+    + is_approved() : bool
+    + is_rejected() : bool
+    + get_payload_json() : str
+    + __str__() : str
+  }
+
+}
+
+' ============================================================
+' MANAGER LAYER
+' ============================================================
+
+package "managers" {
+
+  class BookList {
+    + books : dict
+    --
+    + __init__()
+    + add_book(book : Book)
+    + find_by_title(title : str) : list
+    + find_by_author(author : str) : list
+    + find_by_publisher(publisher : str) : list
+    + find_by_publication_date(date : str) : list
+    + remove_book_by_title(title : str) : list
+    + total_books() : int
+    + get_by_book_id(book_id : str) : Book
+    + get_all_books() : list
+  }
+
+  class CopyList {
+    + copies : dict
+    --
+    + __init__()
+    + add_copy(copy : BookCopy)
+    + remove_copies_for_book(book_id : str) : list
+    + get_copies_for_book(book_id : str) : list
+    + get_available_copies_for_book(book_id : str) : list
+    + count_total(book_id : str) : int
+    + count_available(book_id : str) : int
+    + assign_available_copy(book_id : str) : BookCopy
+    + release_copy(copy_id : str)
+    + get_by_copy_id(copy_id : str) : BookCopy
+    + get_all_copies() : list
+  }
+
+  class UserList {
+    + users : dict
+    --
+    + __init__()
+    + add_user(user : User)
+    + find_users_by_firstname(firstname : str) : list
+    + remove_user_by_firstname(firstname : str) : tuple
+    + remove_user_by_username(username : str) : User
+    + count_users() : int
+    + get_user_by_username(username : str) : User
+    + get_all_users() : list
+    + get_all_members() : list
+  }
+
+  class Loans {
+    + {static} MAX_ACTIVE_LOANS : int = 3
+    + loans : dict
+    --
+    + __init__()
+    + add_loan(loan : Loan)
+    + borrow_book(member : Member, book : Book, borrow_date : str, copy_list : CopyList, is_membership_active : bool) : Loan
+    + return_book(member : Member, book : Book, loan_id : str, return_date : str, copy_list : CopyList) : tuple
+    + count_active_loans(card_id : str) : int
+    + get_overdue_loans(as_of_date : str) : list
+    + print_overdue_report(as_of_date : str, user_list : UserList, book_list : BookList) : list
+    + get_expected_return_dates(book_id : str) : list
+    + request_extension(loan_id : str) : bool
+    + apply_extension(loan_id : str)
+    + get_loan_by_id(loan_id : str) : Loan
+    + get_active_loans_for_member(card_id : str) : list
+    + get_all_loans() : list
+  }
+
+  class RequestQueue {
+    + requests : dict
+    --
+    + __init__()
+    + add_request(request : Request)
+    + submit_delete_member(maker_username : str, card_id : str, created_at : str) : Request
+    + submit_delete_book(maker_username : str, book_id : str, book_title : str, created_at : str) : Request
+    + submit_extension(maker_username : str, loan_id : str, card_id : str, book_id : str, created_at : str) : Request
+    + submit_unblacklist(maker_username : str, card_id : str, created_at : str) : Request
+    + get_pending_requests() : list
+    + approve_request(request_id : str, checker_username : str, decision_at : str, book_list, user_list, loans_mgr, copy_list) : tuple
+    + reject_request(request_id : str, checker_username : str, decision_at : str) : str
+    - _execute_action(req : Request, book_list, user_list, loans_mgr, copy_list) : tuple
+    + get_request_by_id(request_id : str) : Request
+    + get_all_requests() : list
+  }
+
+  class StorageManager {
+    + {static} CSV_SCHEMAS : dict
+    + data_dir : str
+    --
+    + __init__(data_dir)
+    + ensure_files_exist()
+    - _read_csv(filename : str) : list
+    - _write_csv(filename : str, rows : list)
+    + load_books() : list
+    + save_books(rows : list)
+    + load_copies() : list
+    + save_copies(rows : list)
+    + load_users() : list
+    + save_users(rows : list)
+    + load_loans() : list
+    + save_loans(rows : list)
+    + load_payments() : list
+    + save_payments(rows : list)
+    + load_requests() : list
+    + save_requests(rows : list)
+  }
+
+  class MakerMenu {
+    + staff : Staff
+    + storage : StorageManager
+    + book_list : BookList
+    + user_list : UserList
+    + loans_mgr : Loans
+    + payments : list
+    + request_queue : RequestQueue
+    + copy_list : CopyList
+    --
+    + __init__(staff, storage, book_list, user_list, loans_mgr, payments, request_queue, copy_list)
+    + run()
+    - _register_member()
+    - _record_payment()
+    - _add_book()
+    - _search_books()
+    - _borrow_book()
+    - _return_book()
+    - _view_member()
+    - _edit_member()
+    - _request_delete_member()
+    - _request_delete_book()
+    - _request_extension()
+    - _request_unblacklist()
+    - _view_active_loans()
+    - _overdue_report()
+    - _list_all_members()
+  }
+
+  class CheckerMenu {
+    + staff : Staff
+    + storage : StorageManager
+    + book_list : BookList
+    + user_list : UserList
+    + loans_mgr : Loans
+    + payments : list
+    + request_queue : RequestQueue
+    + copy_list : CopyList
+    --
+    + __init__(staff, storage, book_list, user_list, loans_mgr, payments, request_queue, copy_list)
+    + run()
+    - _view_pending()
+    - _approve_request()
+    - _reject_request()
+    - _overdue_report()
+    - _view_all_requests()
+    - _view_member()
+    - _list_all_members()
+  }
+
+}
+
+' ============================================================
+' INHERITANCE RELATIONSHIPS
+' ============================================================
+
+User <|-- Member
+User <|-- Staff
+Staff <|-- MakerLibrarian
+Staff <|-- ChiefLibrarian
+
+' ============================================================
+' COMPOSITION / ASSOCIATION RELATIONSHIPS
+' ============================================================
+
+Book "1" -- "0..*" BookCopy : has copies >
+BookCopy "1" -- "0..*" Loan : tracked in >
+Member "1" -- "0..*" Loan : borrows >
+Member "1" -- "0..*" Payment : pays >
+
+BookList "1" *-- "0..*" Book : manages >
+CopyList "1" *-- "0..*" BookCopy : manages >
+UserList "1" *-- "0..*" User : manages >
+Loans "1" *-- "0..*" Loan : manages >
+RequestQueue "1" *-- "0..*" Request : manages >
+
+StorageManager -- BookList : persists >
+StorageManager -- CopyList : persists >
+StorageManager -- UserList : persists >
+StorageManager -- Loans : persists >
+StorageManager -- RequestQueue : persists >
+
+MakerMenu --> BookList : uses >
+MakerMenu --> CopyList : uses >
+MakerMenu --> UserList : uses >
+MakerMenu --> Loans : uses >
+MakerMenu --> RequestQueue : uses >
+MakerMenu --> StorageManager : uses >
+
+CheckerMenu --> BookList : uses >
+CheckerMenu --> CopyList : uses >
+CheckerMenu --> UserList : uses >
+CheckerMenu --> Loans : uses >
+CheckerMenu --> RequestQueue : uses >
+CheckerMenu --> StorageManager : uses >
+
+@enduml

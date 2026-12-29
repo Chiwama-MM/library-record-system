@@ -1,0 +1,6 @@
+username,user_type,role,firstname,surname,house_number,street_name,postcode,email,date_of_birth,card_id,is_blacklisted
+librarian1,STAFF,MAKER,Alice,Smith,,,,alice.smith@abclibrary.co.uk,15/03/1985,,
+admin1,STAFF,CHECKER,Bob,Jones,,,,bob.jones@abclibrary.co.uk,20/07/1980,,
+MEM-TEST01,MEMBER,,Charlie,Brown,42,Library Lane,SR1 1AA,charlie.brown@email.com,01/06/1995,MEM-TEST01,False
+MEM-C4AFD5,MEMBER,,Grace,Banda,12,Gregory St,10114,grace.banda@example.com,11/12/2000,MEM-C4AFD5,False
+MEM-8595AD,MEMBER,,Daniel,Tembo,11,Chibwena St,1472,daniel.tembo@example.com,14/12/1995,MEM-8595AD,False

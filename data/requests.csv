@@ -1,0 +1,6 @@
+request_id,request_type,created_by,status,created_at,payload_json,decision_by,decision_at
+REQ-DB0C33,DELETE_MEMBER,librarian1,APPROVED,07/03/2026,"{""card_id"": ""MEM-20B833""}",admin1,07/03/2026
+REQ-02ECCC,DELETE_MEMBER,librarian1,REJECTED,07/03/2026,"{""card_id"": ""MEM-C4AFD5""}",admin1,07/03/2026
+REQ-A5BC91,DELETE_MEMBER,librarian1,APPROVED,07/03/2026,"{""card_id"": ""MEM-D3755D""}",admin1,07/03/2026
+REQ-4F5BF9,EXTENSION,librarian1,APPROVED,07/03/2026,"{""loan_id"": ""33aa28c7"", ""card_id"": ""MEM-8595AD"", ""book_id"": ""e447ca7c""}",admin1,07/03/2026
+REQ-F95F65,DELETE_BOOK,librarian1,REJECTED,08/03/2026,"{""book_id"": ""2e0516e6"", ""book_title"": ""Harry Potter and the Philosophers Stone""}",admin1,08/03/2026
